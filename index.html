@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Essay Checker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✏️ Essay Checker</h1>
+            <p>AI-powered grammar and spelling checker for academic writing</p>
+        </div>
+
+        <div class="content">
+            <!-- Left Column -->
+            <div class="section">
+                <h2>Your Essay</h2>
+                <div class="controls">
+                    <button id="check-btn" onclick="checkEssay()">Check Essay</button>
+                    <button id="clear-btn" onclick="clearHighlights()">Clear Results</button>
+                </div>
+
+                <div id="connection-status"></div>
+
+                <textarea id="essay" placeholder="Paste your essay here..."></textarea>
+
+                <div id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing your essay...</p>
+                </div>
+
+                <div id="results">
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="label">Overall Score</div>
+                            <div class="score-circle" style="background: #667eea;">
+                                <span id="score-value">0%</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Word Count</div>
+                            <div class="value" id="word-count">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Errors Found</div>
+                            <div class="value" id="error-count">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Readability</div>
+                            <div class="value" id="readability">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="section">
+                <h2>Analysis & Errors</h2>
+
+                <div id="highlights"></div>
+
+                <h2 style="margin-top: 20px;">Issues Found</h2>
+                <div id="errors"></div>
+            </div>
+        </div>
+
+        <!-- Corrected Essay Section -->
+        <div style="padding: 30px; background: #f0f4c3; border-top: 2px solid #ddd;">
+            <h2>📝 Corrected Text</h2>
+            <div id="corrected-loading">
+                <div class="spinner"></div>
+                <p>Generating corrected version...</p>
+            </div>
+            <div id="corrected-results">
+                <div id="corrected-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{
+  "name": "Essay Checker",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "id"
+        },
+        "options": {
+          "responseFormat": "json_object"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        144
+      ],
+      "id": "04410fb2-c9b1-4615-b82d-d6126372a512",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "zu0EsLHEmASzz2Rb",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.essay }}\",\n",
+        "options": {
+          "systemMessage": "You are an essay analysis assistant. Analyze this numbered essay and return ONLY valid JSON.\n\nESSAY FORMAT:\n- Each word is numbered: word1:The word2:quick word3:brown...\n- Each sentence is numbered: sentence1: word1:The word2:quick...\n- Each paragraph is separated by blank lines\n\nRETURN JSON FORMAT:\n{\n  \"overall_score\": number (0-100),\n  \"corrected_text\": \"The fully corrected essay text\",\n  \"errors\": [\n    {\n      \"type\": \"grammar|spelling|tense|structure|style\",\n      \"location\": \"wordX\" OR \"sentenceX\" OR \"paragraphX\",  // REFERENCE THE NUMBER\n      \"text\": \"incorrect text\", \n      \"suggestion\": \"corrected text\",\n      \"explanation\": \"brief explanation\"\n    }\n  ]\n}\n\nCRITICAL: Use the numbered references (wordX, sentenceX, paragraphX) in the \"location\" field so the frontend can find exact positions.\n\nEXAMPLE:\n{\n  \"overall_score\": 75,\n  \"corrected_text\": \"The corrected essay...\",\n  \"errors\": [\n    {\n      \"type\": \"spelling\", \n      \"location\": \"word45\",\n      \"text\": \"grammer\",\n      \"suggestion\": \"grammar\",\n      \"explanation\": \"Misspelled word\"\n    },\n    {\n      \"type\": \"tense\",\n      \"location\": \"word67\", \n      \"text\": \"goes\",\n      \"suggestion\": \"went\",\n      \"explanation\": \"Incorrect verb tense\"\n    },\n    {\n      \"type\": \"structure\",\n      \"location\": \"sentence5\",\n      \"text\": \"awkward phrasing\",\n      \"suggestion\": \"rephrase for clarity\", \n      \"explanation\": \"Sentence structure could be improved\"\n    }\n  ]\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "fa3e0cf3-09d9-4fc4-8253-7b10037c63fc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "check-essay",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        -64
+      ],
+      "id": "775a1f41-145a-4a9d-96b7-3d09755f2f4a",
+      "name": "Webhook",
+      "webhookId": "7de96967-165a-48a8-9fc6-eb59cb93f2a0"
+    },
+    {
+      "parameters": {
+        "jsCode": "{\n  \"parameters\": {\n    \"mode\": \"raw\",\n    \"jsonOutput\": \"{\\n  \\\"overall_score\\\": {{$json[\\\"overall_score\\\"]}},\\n  \\\"corrected_text\\\": \\\"{{$json[\\\"corrected_text\\\"]}}\\\",\\n  \\\"errors\\\": {{$json[\\\"errors\\\"]}}\\n}\",\n    \"options\": {}\n  }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -288
+      ],
+      "id": "66d1c775-5bca-4d63-a137-d4cb006c5ce3",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook-test/check-essay",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "={{ $json.headers }}",
+              "value": "={{ $json.headers['content-type'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=body",
+              "value": "={{ $json.body.essay }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        -288
+      ],
+      "id": "44a314a6-8a23-4849-8d9a-b88fb799851a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"parameters\": {\n    \"mode\": \"raw\",\n    \"jsonOutput\": \"{\\n  \\\"overall_score\\\": {{$json[\\\"overall_score\\\"]}},\\n  \\\"corrected_text\\\": \\\"{{$json[\\\"corrected_text\\\"]}}\\\",\\n  \\\"errors\\\": {{$json[\\\"errors\\\"]}}\\n}\",\n    \"options\": {}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -288
+      ],
+      "id": "b78f831a-1cd4-48fc-bfb9-554e476e7136",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        736,
+        -64
+      ],
+      "id": "ae59c2ce-fe7b-4bf1-be56-bd7f1d171eb6",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b4fe9269-d6e0-4803-acab-54da12cd59d9",
+  "meta": {
+    "instanceId": "15471a136f28c3eb3e3f585d2e752b88b200b3ad919b0f81f57c7354e631755e"
+  },
+  "id": "CeuAS0b2PpPBJIGY",
+  "tags": []
+}
